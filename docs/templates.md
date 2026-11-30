@@ -1,18 +1,20 @@
 # Templates
 
-VVV currently ships nine editable Remotion templates, all wedding films, and one reusable effect. List them with `vvv.py templates --kit kits/remotion`, see one template's inputs with `vvv.py describe --kit kits/remotion --template ID`, and choose the template and format at `init`. Each published preview is the complete film, at 960 × 540 (Album 9:16: 540 × 960; Starter: 1280 × 720), and passes `vvv check` for audio, still stretches and beat alignment; that does not certify every frame.
+VVV ships nine editable wedding templates and one reusable effect in Git (`kits/remotion/`), plus local-only categorized templates whose assets remain outside Git under `.work/templates/<category>/<template-id>/`. This page is the single unified catalog of both Git-published templates and local-only template records. For Git-published kit templates, list them with `vvv.py templates --kit kits/remotion`, see inputs with `vvv.py describe --kit kits/remotion --template ID`, and choose the template and format at `init`. Each published preview is the complete film, at 960 × 540 (Album 9:16: 540 × 960; Starter: 1280 × 720), and passes `vvv check` for audio, still stretches and beat alignment; that does not certify every frame.
 
-| Template | What it makes | Formats | Published preview |
-|---|---|---|---|
-| Doodle · 我们结婚啦 | Marker doodles on white paper, photo pages gliding across it | 16:9 | 1.5–24.5 s opening: heart, record card, avatars, first photo pair |
-| Album · 现代留白·圆角画册 | The couple's story in rounded-card spreads, then a beat-cut gallery | 16:9, 9:16 | 3–26.73 s (16:9); 26–48.6 s of the 49.8 s short, ending on the closing card (9:16) |
-| DV Story · 我们的故事 | Typed welcome, camcorder childhood, PLAY love story, 35 mm wedding strip | 16:9 | 70–90 s typed lines to the first photo pages |
-| Comedy · 喜剧开场 | Host-voice gags, house rules, the 99% love bar, red-and-gold gallery, applause countdown | 16:9 | 62.6–76.9 s complete groom gag |
-| Starter · 节拍相册 | A short beat-cut photo reel for a fast first render | 16:9, 9:16 | Full 34.9 s reel (16:9) |
-| Bloom · 爱人如养花 | Warm handwritten life story on black: hometowns, parents tribute, growing up, dating, 4 seasons, license and wedding thanks | 16:9 | Example fixture (render via `VVV-Bloom`; full 214-beat 2 min 35 s film) |
-| Editorial · 简约留白 · 杂志婚礼 MV | Clean magazine spreads on white paper: handwritten cover, round-portrait invitation, poems, heart reveal, growing columns | 16:9 | 4.2–26 s cover, invitation, poem and first spreads |
-| Cinema · 黑幕影院 · 婚礼开场 | A venue-screen opener on black: typed welcome over a dusk sky, childhood portraits with birthdays, a day counter, dating photos panel by panel, a line drawing of the couple | 16:9 | 28–52 s date line opening into the first photo, the counter, the first panels |
-| Memoir · 手写胶片故事 · 婚礼开场 | The couple's life story in a pen hand on black: stickers of hometowns and childhood faces, a scrolling 35 mm strip, chats, chapters, the licence in a viewfinder, a letter | 16:9 | 13.6–40 s couple sticker, hometown and childhood stickers, the film strip |
+| Template | Category | Git Status / Storage | What it makes | Formats | Published preview / Notes |
+|---|---|---|---|---|---|
+| Doodle · 我们结婚啦 | Wedding (婚礼) | `In Git` (`kits/remotion/`) | Marker doodles on white paper, photo pages gliding across it | 16:9 | 1.5–24.5 s opening: heart, record card, avatars, first photo pair |
+| Album · 现代留白·圆角画册 | Wedding (婚礼) | `In Git` (`kits/remotion/`) | The couple's story in rounded-card spreads, then a beat-cut gallery | 16:9, 9:16 | 3–26.73 s (16:9); 26–48.6 s of the 49.8 s short, ending on the closing card (9:16) |
+| DV Story · 我们的故事 | Wedding (婚礼) | `In Git` (`kits/remotion/`) | Typed welcome, camcorder childhood, PLAY love story, 35 mm wedding strip | 16:9 | 70–90 s typed lines to the first photo pages |
+| Comedy · 喜剧开场 | Wedding (婚礼) | `In Git` (`kits/remotion/`) | Host-voice gags, house rules, the 99% love bar, red-and-gold gallery, applause countdown | 16:9 | 62.6–76.9 s complete groom gag |
+| Starter · 节拍相册 | Wedding (婚礼) | `In Git` (`kits/remotion/`) | A short beat-cut photo reel for a fast first render | 16:9, 9:16 | Full 34.9 s reel (16:9) |
+| Bloom · 爱人如养花 | Wedding (婚礼) | `In Git` (`kits/remotion/`) | Warm handwritten life story on black: hometowns, parents tribute, growing up, dating, 4 seasons, license and wedding thanks | 16:9 | Example fixture (render via `VVV-Bloom`; full 214-beat 2 min 35 s film) |
+| Editorial · 简约留白 · 杂志婚礼 MV | Wedding (婚礼) | `In Git` (`kits/remotion/`) | Clean magazine spreads on white paper: handwritten cover, round-portrait invitation, poems, heart reveal, growing columns | 16:9 | 4.2–26 s cover, invitation, poem and first spreads |
+| Cinema · 黑幕影院 · 婚礼开场 | Wedding (婚礼) | `In Git` (`kits/remotion/`) | A venue-screen opener on black: typed welcome over a dusk sky, childhood portraits with birthdays, a day counter, dating photos panel by panel, a line drawing of the couple | 16:9 | 28–52 s date line opening into the first photo, the counter, the first panels |
+| Memoir · 手写胶片故事 · 婚礼开场 | Wedding (婚礼) | `In Git` (`kits/remotion/`) | The couple's life story in a pen hand on black: stickers of hometowns and childhood faces, a scrolling 35 mm strip, chats, chapters, the licence in a viewfinder, a letter | 16:9 | 13.6–40 s couple sticker, hometown and childhood stickers, the film strip |
+| `papercut-frame` | Effect (通用特效) | `In Git` (`kits/remotion/src/effects/papercut-frame/`) | Red paper-cut page and gold paper-cut corners reusable effect | 16:9 (demo) | `VVV-Effect-PapercutFrame` (see [Effects](#effects)) |
+| Birthday · 十岁成长·原片定制生日宴 (`birthday`) | Birthday Banquet (生日宴会) | `Local-only (not in Git)` · `.work/templates/birthday-banquet/birthday/` | Preserves base celebration footage/audio (`250.1 s` @ `30 fps`) while customizing top `{child_name} · {header_event}` banner, `0:45` name reveal, `1:09–1:11` hero portrait, `2:12–3:45` blossom & starry growth album/letter, optional `0:44` / `3:44` voice patches, and `4:06` closing poster | 16:9 | Record only in Git; code, media, `.vvv` package and renders stay local (see [Local-only templates](#local-only-templates)) |
 
 All examples use fictional couples and photographs. Replace the fixture inputs with your own licensed media and review the contact sheet before rendering.
 
@@ -101,6 +103,19 @@ The couple's life story in a pen hand on black, about 2 min 35 s: a typed welcom
 [Inputs](../kits/remotion/examples/bloom-wedding.json) · [Template notes](../kits/remotion/src/templates/bloom/README.md)
 
 A playful handwritten wedding opener on pure black (~2 min 35 s, 214 beats): prologue, hometown landmark cutouts with birth years, four organic rounded-frame parent portraits ("爱人如养花"), white-outlined childhood cutouts with animated SVG vinyl and sparkle accents, student portraits, parents tribute, typing transition into the city they met (pink oval landmark frame, youth cutouts, paper plane), dating stickers and pet cutout, day counter, birthday/concert/portrait memories reel, a six-stop 11-shot travel reel, rituals, four-season poem, proposal, Chinese engagement, registry trio, new chapter vows, guest thanks and a spotlight finale. All doodles are rendered as inline React SVGs and *Skyline* is download-only (`npm run music`). Composition: `VVV-Bloom`.
+
+## Local-only templates
+
+Local-only templates live under `.work/templates/<category-slug>/<template-id>/` (ignored by Git via `.work/`) and keep their media, sources, custom voice scripts, `.vvv` packages and renders out of Git while tracking lightweight metadata here.
+
+### Birthday (`birthday`)
+
+- **Category**: Birthday Banquet (`生日宴会` / `birthday-banquet`)
+- **Git Status**: `Local-only (not in Git)`
+- **Local Directory**: `.work/templates/birthday-banquet/birthday/` (`project/`, `birthday-template.vvv`, `kit-extras/`)
+- **Format & Duration**: `16:9` (`1920 × 1080`), `30 fps`, `250.1 s` (`7503` frames); composition `VVV-Birthday`
+- **Photo Slots**: `heroPortrait` (`single`, 1), `growth` (`array`, default 16, min 6, max 20), `finale` (`single`, 1)
+- **Customizable Props & Audio**: `copy.base_video` (optional local base film), `copy.child_name`, `copy.header_event`, `copy.age_text`, blossom/starry/letter text fields, `copy.nezha_hello_suffix`, `copy.poster_title_suffix`, plus optional matching-timbre voiceover synthesis via `scripts/customize_birthday_voice.py` (`copy.voice_intro`, `copy.voice_greeting`).
 
 ## Effects
 
