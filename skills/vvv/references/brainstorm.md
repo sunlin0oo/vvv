@@ -52,6 +52,6 @@ Check that the total length (beats × 60 / BPM) fits the target, that something 
 ## 5. Build the hardest scene first
 
 - **On a template:** `init`, put the treatment's copy and assets into props, and change scene code only where the treatment differs.
-- **New structure:** start a composition in the kit with the shared pieces (`core/beat-clock.ts` for beat numbers, `components/Music`, local fonts, the catalog `check` thresholds). Register it as a template so `vvv check` and `init` work on it ([projects](projects.md#add-a-template)).
+- **New structure:** reuse the kit's beat clock, music component, local fonts and check thresholds. If the brief calls for a reusable template, follow [template registration](projects.md#add-a-template) in the intended kit.
 
 Render the riskiest section as a sample, the one that proves the treatment: the turn, the densest text, the characteristic transition. Then `check` it, look at it, and show it with a one-line summary of the rest of the plan. Build the remaining sections after feedback, or straight away if the user asked you to finish.

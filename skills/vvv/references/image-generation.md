@@ -47,7 +47,7 @@ Before producing a set, identify the properties that must stay consistent across
 python /absolute/path/to/vvv/scripts/vvv_image.py plan --project /absolute/path/to/video-project --request /absolute/path/to/video-project/creative/requests/flower.json --provider native --native-available
 ```
 
-The returned `tool_arguments` use Codex-style names (`prompt`, `transparent_background`, and optional `referenced_image_paths`). Use them directly only if they match the actual tool schema. For another host's tool, translate the effective prompt, ordered references and output requirements to its documented arguments; never invent tool parameters or silently discard an unsupported requirement. If the tool cannot satisfy the request, explain the capability gap and use an already authorized compatible route or obtain the missing choice.
+Match the plan's `tool_arguments` to the available host tool schema. Preserve the effective prompt, ordered references and output requirements. If the tool cannot meet a requirement, explain the gap and use an authorized compatible route or obtain the missing choice.
 
 This command generates no image; it saves a receipt under `creative/image-plans/` and returns its project-relative `plan` path. `generate` also returns this handoff when native is selected. Reference arguments are included only when local references exist. If chat attachments have no accessible local path, first obtain them through the host's supported mechanism; do not invent a path or silently omit a reference. Save the actual returned image locally through supported host tools before adoption; a remote preview URL alone is not a local asset.
 
@@ -67,7 +67,7 @@ This route lets an agent without its own image tool, such as Claude Code, use th
 python /absolute/path/to/vvv/scripts/vvv_image.py generate --project /absolute/path/to/video-project --request /absolute/path/to/video-project/creative/requests/flower.json --provider c2c
 ```
 
-No global c2c installation is needed. The Skill vendors its MIT-licensed executor, pinned to 0.4.1, commit `ff836516ba56610ebdddd6d9ae66a653694e0e71`; see its [upstream record](../vendor/c2c_img/UPSTREAM.json) and [license](../vendor/c2c_img/LICENSE). VVV directly calls its lean execution function once, bypassing upstream doctor, daemon, automatic retries, full-user-config fallback and automatic center cropping. It copies the native output, preserving the Codex original. An agent turn is requested once; this does not guarantee exactly one internal service operation or zero usage on a failed turn.
+The bundled MIT executor needs no global installation. See its [version and integrity record](../vendor/c2c_img/UPSTREAM.json) and [license](../vendor/c2c_img/LICENSE). VVV invokes it once without automatic retries, full-user-config fallback or center cropping and preserves the original. A single turn can involve multiple service operations and a failed turn may consume quota.
 
 Optional project `vvv.image.json`:
 

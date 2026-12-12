@@ -27,7 +27,7 @@ Cut to the actual track, not to a guessed tempo.
 - **Give weight to the grid.** Big changes (new scene, new page) on bar starts; smaller accents (a line of text, a sticker, a pulse) on the beats in between. Not every beat needs an event.
 - **Two timing styles exist in the kit.** Starter runs on a measured beat clock (`core/beat-clock.ts`): scenes are written in beat numbers. Album, Doodle and Comedy keep authored choreography in seconds and warp it onto the beats (`makeWarp` with `hits.json`). After changing motion in a warped template, re-measure its peaks with `scripts/calibrate.py` (see [projects](projects.md)).
 
-Check: `BEAT_SYNC` passes at 66 ms or less (two frames at 30 fps). The current templates measure 24–53 ms.
+Use the [checker's](../scripts/vvv_check.py) `SYNC_PASS_MS` limit for the mean offset (66 ms). Inspect the worst signed offsets separately when refining timing.
 
 ## Land the change on the beat
 
@@ -50,7 +50,7 @@ Where a move peaks depends on what it does, not only on its easing. Measured on 
 
 `check` counts a stretch as still when the picture barely changes over half a second. Holds are necessary for reading, but the picture must keep breathing:
 
-- Push or drift photos slowly (a few percent of scale or position over the hold). Do not bounce them: the Doodle feedback was to keep prints still and let only the picture inside them move.
+- Match the motion to the composition. For a Doodle-style print, a gentle push inside a stationary frame can preserve its paper feel.
 - On text cards, let one element keep moving: a count-up, a line drawing itself, a pulse on the beat, a slow background drift. Note that small corner accents on flat dark (`#000`) or uniform backgrounds leave >85% of pixels idle in the 48×27 `check` grid; pair subtle continuous scale/motion with a soft breathing ambient backdrop glow ([template authoring](template-authoring.md#1-photo-motion-holds-and-beat-alignment)).
 - Fill long holds with small arrivals (a doodle drawn in, a sticker landing on a beat).
 
@@ -61,7 +61,7 @@ Check: no `STILL` runs, and a still share that suits the style. Compare the actu
 - **One reading task at a time.** A title, then its line, then the picture. Don't stack three new things on one beat.
 - **Reading time.** Subtitle norms allow about 15 English or 9 Chinese characters per second. Titles that compete with motion need more. Hold a line at least 1.5 s after its entrance ends.
 - **Author the line breaks.** Templates split copy on `｜`. Break between phrases ("我们的故事｜从这里开始"), never inside one, and keep vertical lines to about 10 Chinese characters.
-- **Fonts are local.** Use the families in the kit's `font-sources.json`. Missing keys or unpackaged styles (`italic`, etc.) fail at render time instead of silently falling back (`fonts.ts` / `local-fonts.ts`). Audit every real character class (`汉字`, `0–9`, punctuation) before locking a font, keep multi-line reveals mounted (`visibility: "hidden"`) so later lines never shift earlier ones, and escalate missing/commercial fonts or defective glyphs (such as hollow numerals) to the user using the four recovery routes in [template authoring](template-authoring.md#4-typography-glyph-audit-and-missing-styles).
+- **Fonts are local.** Use `font-sources.json`. Missing keys or unpackaged styles fail at render time. Verify real glyphs, line stability and readability using the [typography checks](template-authoring.md#4-typography-glyph-audit-and-missing-styles).
 
 Check: pause on every text frame at delivery size; every line breaks where the author meant and nothing overflows.
 

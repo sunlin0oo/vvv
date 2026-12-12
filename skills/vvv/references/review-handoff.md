@@ -6,11 +6,11 @@ Use this before rendering, after feedback, and when delivering.
 
 Render a short range of the actual main composition with current props, real content and at least one transition. Pick the range by what could go wrong: the densest text, the turn of the story, a characteristic reference transition, a generated asset next to real photos. An easy opening title proves little. `sample` uses the catalog window by default; override `--from` / `--to` (seconds, `to` exclusive) when the risk is elsewhere. A separate short variant is not evidence for the main film.
 
-An explicit request to render directly, or existing authorization to continue, skips sample review. Routine production choices never need separate approval.
+If the user requested a direct render or already authorized continuation, proceed without a separate sample approval. Inspect the risky range in the full render.
 
 ## Check, then look
 
-1. **`vvv.py check`** on the sample or film. Fix failures before anything else:
+1. **Measure the sample or film.** Use `python3 scripts/vvv.py check --project PROJECT` for the latest project output. For a standalone reference use `check --video FILE --beats MAP`. Fix failures and review the worst reported offsets against [beat timing](craft.md#land-the-change-on-the-beat).
    - `FORMAT` failed: the render is not the project's chosen format.
    - `AUDIO` failed: the music never reached the render (missing download, wrong path, zero volume).
    - `STILL` runs: a scene with nothing to watch; see [craft](craft.md#holds-that-still-move).
@@ -38,6 +38,6 @@ Lead with the playable output: sample or full film, duration, dimensions, sound,
 - where to change copy, photos, music and timing;
 - what was checked (frames, playback, listening), and anything open: missing facts, unlicensed placeholders, uninspected ranges.
 
-Upload to the user's cloud drive or create a share link only when they ask; see [cloud storage](cloud-storage.md).
+For a handoff to another editor, offer a [project package](vvv-format.md) with the appropriate media permissions. Upload to the user's cloud drive or create a share link only when they ask; see [cloud storage](cloud-storage.md).
 
 The project must run on its own after `npm ci` and `npm run music`: no dependency on the original kit checkout, another project's `node_modules`, private folders or temporary URLs. Keep technical logs in the project instead of the message. Never include credentials or unrelated source material.

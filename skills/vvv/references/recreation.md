@@ -2,7 +2,7 @@
 
 Use this when the user points at a wedding film and asks for one like it: "this wedding opener, with our photos", "this couple's story, with our memories". A recreation keeps what makes the reference work (its structure, rhythm, motion and layout) and replaces everything that belongs to someone else.
 
-Most of the work is looking. The Editorial template's first build matched the reference's structure from one frame per second and got every transition, entrance and layout wrong; it was rebuilt after dense frames, measured boxes and side-by-side review. Do those first. **No code before the inventory in step 3 is written and confirmed.**
+Before coding, write the page inventory in step 3 and check it against dense frames. Confirm unresolved creative tradeoffs with the user.
 
 ## 1. Get the reference
 
@@ -84,4 +84,4 @@ python3 scripts/vvv_ref.py compare --a REF.mp4 --b out/render.mp4 --pair 3.5:4.0
 - Run `check` with the project's beats; fix the worst peaks it lists before the average.
 - Play both at the characteristic transitions.
 
-Report what matches, what you changed on purpose, and what still differs. If the result is reusable, turn it into a template with a fictional fixture (see [projects](projects.md#add-a-template)).
+Report what matches, what changed deliberately and what still differs. If a reusable template is requested, confirm its destination and use a fictional fixture following [projects](projects.md#add-a-template).
