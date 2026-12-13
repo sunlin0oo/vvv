@@ -1,6 +1,6 @@
 # Recreation (复刻)
 
-Use this when the user points at a wedding film and asks for one like it: "this wedding opener, with our photos", "this couple's story, with our memories". A recreation keeps what makes the reference work (its structure, rhythm, motion and layout) and replaces everything that belongs to someone else.
+Use this when the user asks for a film like a reference or wants to adapt their own footage. Follow [reference fidelity](reference-fidelity.md) to identify the design to preserve, the required edits and the permitted uses of each source.
 
 Before coding, write the page inventory in step 3 and check it against dense frames. Confirm unresolved creative tradeoffs with the user.
 
@@ -14,7 +14,7 @@ python3 scripts/vvv_video.py fetch --url "LINK_OR_SHARE_TEXT" --output WORK/ref
 
 It uses the user's TikHub account (`TOKEN_MISSING` carries the sentence to ask them), picks the sharpest stream without watermark and writes a `.source.json` record. For other links, obtain the file with an available tool, or ask for it. If you cannot get the moving picture with its sound, say what you could not inspect: screenshots establish layout, not motion or pacing.
 
-Record its duration, frame size, frame rate and audio with `vvv_media.py probe`. Another couple's delivery or another creator's film is a reference to study, never material to ship.
+Record its duration, frame size, frame rate and audio with `vvv_media.py probe`. Treat another creator's film or a previous customer's delivery as study material unless reuse is authorized for the intended output.
 
 ## 2. Measure its rhythm
 
@@ -25,7 +25,7 @@ python3 scripts/vvv.py check --video REF.mp4 --beats WORK/ref.beats.json --max-s
 ```
 
 - Check the BPM against what you hear. A mixed soundtrack can mislead the analyzer to half, double or a related tempo; narrow `--bpm-min`/`--bpm-max` and rerun.
-- `check` reports still stretches, still share, beat alignment and the worst peaks. These are your targets: match its good numbers and beat its bad ones.
+- Use `check` to locate still stretches and beat offsets. Check them against the original timing before deciding whether they are defects.
 
 ## 3. Write the page inventory (required before any code)
 
@@ -47,28 +47,27 @@ Then write one row per page, in beats at the reference's tempo:
 |---|---|---|---|---|---|---|
 | Cover | 0–8 | photo `0,0,1044,1080` (`portrait`), right edge feathered, 6% hold zoom push | photo slides in from the left; title fades up from a blur | white bubbles sweep left to right | handwritten red title ~520 px tall right of the photo; names 26 px bottom right | line-art rings beside the names |
 
-Mark what is characteristic (a bubble dissolve, a heart that opens, a handwritten title) separately from what is incidental. List every visual element to generate (lettering, ornaments, line art, icons, frames, textures, backgrounds), each with a crop of the reference to use as a style reference; mark the few that stay in code (e.g. clean geometric/animated SVGs) and why. Before building, audit the inventory against the four decision checks in [template authoring](template-authoring.md#0-audit-vs-ask-decision-boundary)—where the reference leaves slot counts/orientation, static holds, artwork-vs-user-slot boundaries, or commercial/missing fonts unresolved, surface concrete options to the user for confirmation rather than guessing. When no open decisions remain and the user asked you to proceed, check the inventory against the sheets yourself before coding.
+Mark characteristic details (a bubble dissolve, a heart that opens, a handwritten title) separately from incidental ones. Record the source, protected behavior, editable inputs and chosen method for each relevant element. Include frame ranges for quick effects that fall between samples. Audit the [template decisions](template-authoring.md#0-audit-vs-ask-decision-boundary) and group unresolved questions. Once settled, check the inventory against the sheets and proceed within the user's instructions.
 
 ## 4. Decide what carries over
 
-| Carry over | Replace | Never take |
+| Source role | Carry over | Limits |
 |---|---|---|
-| Page order and lengths in beats | All people, photos and footage, with the user's own | The reference's footage, photos or voices |
-| Kind of motion, entrance and transition | Copy, names and dates, with the user's facts | Its brand, logo or watermark |
-| Layout boxes and type hierarchy | Music, unless the user has rights to the same track | Its music without rights |
-| Gag or reveal structure | Baked-in titles, rebuilt as editable text or as new lettering | Customer material from a delivery used as reference |
+| Study only | Requested structure, rhythm, reveals, motion, layout and type hierarchy | Use approved substitutes for footage, portraits, voices and music. Leave out the reference's branding and personal data. |
+| Authorized for this project | Approved layers, clips, animation, backgrounds and sound within their scope | Observe credit requirements. Replace the requested content everywhere it occurs. Check whether any personal details remain. |
+| Reusable template | Assets cleared for the template's destination and fictional examples | Check redistribution separately before sharing source files or packaging media. |
 
-Where the reference is weak (long holds, off-beat cuts, text too small to read on a phone), improve it and say so.
+Flag readability and timing issues. Apply improvements within the brief and obtain a decision before changing protected design or timing.
 
 ## 5. Rebuild
 
-Pick the closest template and adapt it, or build a new composition from the kit core when the structure is new. Use the boxes and timings from the inventory directly. Use the beat clock and the entrance-peak rules in [craft](craft.md#land-the-change-on-the-beat), and the font, music and catalog contract in [projects](projects.md).
+Pick the closest template and adapt it, or build a new composition from the kit core when the structure is new. Use the measured boxes and timings. For newly designed motion use [craft](craft.md#land-the-change-on-the-beat). Follow the font, music and catalog contract in [projects](projects.md).
 
-**Generate the look; code the layout.** In a recreation, prefer the [image workflow](image-generation.md) for visual elements the reference has that carry painterly detail, custom lettering, ornaments, textures, or photographic sticker cutouts. Draw simple flat or geometric animated doodles (hearts, sparkles, bursts, vinyl discs, sprouts, squiggles, plain shapes and borders) as **inline animated React SVGs** so edges stay resolution-independent at any scale; see [template authoring](template-authoring.md#3-illustrations-svg-rasters-and-user-photo-slots). Code places and moves things: photo boxes and crops, SVG strokes, entrances and transitions, and every piece of text that must stay editable (names, dates, copy, captions). Fall back to pure code drawing for rich artwork only when it must change dynamically with inputs or no image route is available, and note any fallbacks.
+Follow the [method chosen for each element](reference-fidelity.md#choose-a-method-per-element). Bind required changes to real inputs. For new artwork, consider [inline SVG for simple geometry](template-authoring.md#3-illustrations-svg-rasters-and-user-photo-slots) or the [image workflow](image-generation.md) for painterly detail, lettering and textures. The following steps apply only to authorized generation.
 
-- Crop each element from a settled reference frame and pass it as a `style` reference. Without one, lettering drifts toward a different hand (brush instead of pen, bold instead of monoline) and line art toward a different weight.
+- When authorized for the chosen provider, use a settled crop as a `style` reference for lettering and line weight.
 - Ask for a transparent background and generous margin, then trim and size the result for its box from the inventory. For a set (several icons, two lettered titles), generate one, check it in the composition, and pass the accepted one as a reference for the rest.
-- Lettering cannot change with the copy. Show the artwork only for its own default text and set any other text in a packaged font, so the copy stays editable.
+- For fixed lettering with an editable alternative, verify the approved type treatment on changed text.
 - Record each generated asset's prompt, references and source in the kit or project as the image helper does.
 
 Build the most characteristic page first and render it as a sample.
@@ -81,7 +80,7 @@ python3 scripts/vvv_ref.py compare --a REF.mp4 --b out/render.mp4 --pair 3.5:4.0
 
 - Pair times at the same beat of each film (page start + the same number of beats), one settled frame per page. Compare boxes, crops, text size and hierarchy row by row.
 - Sheet the rebuild's transitions at 0.1 s and set them beside the reference's.
-- Run `check` with the project's beats; fix the worst peaks it lists before the average.
+- Run `check` with the project's beats. Distinguish implementation errors from intentional reference timing.
 - Play both at the characteristic transitions.
 
-Report what matches, what changed deliberately and what still differs. If a reusable template is requested, confirm its destination and use a fictional fixture following [projects](projects.md#add-a-template).
+Report [both the visual comparison and the input tests](reference-fidelity.md#prove-both-results), including any unresolved differences. If a reusable template is requested, confirm its destination and use a fictional fixture following [projects](projects.md#add-a-template).

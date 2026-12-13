@@ -2,6 +2,8 @@
 
 Use this when planning scenes, building motion, or fixing feedback such as "boring", "too static", "off the beat" or "looks generic". Each section ends with a check you can run or see.
 
+When matching a reference, keep [protected motion and timing](reference-fidelity.md) intact. Apply the design advice below to new work and authorized changes.
+
 ## Start from the change worth watching
 
 Before animating a scene, say in one line what changes and what the viewer understands afterwards: a couple's photo gives way to the next chapter, a handwritten title reveals the next part of the day, or a family group arrives after a solo portrait. Motion with no change behind it is decoration, and decoration is the main reason a film looks generic.

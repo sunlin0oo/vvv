@@ -8,6 +8,8 @@ Read the user's latest request together with existing source, inputs, decisions 
 
 Retain established audience, content, style, order, format, sound and service choices. For kit projects, `vvv.json` → `workflow.approvedConstraints` holds approved creative constraints; record what was approved and its scope, rather than inferring approval from a rendered file. Its workflow stage is a note, not proof that a particular output was inspected. Existing authorization to continue still applies after a routine correction.
 
+When a later instruction changes an earlier choice, update only the affected scene, element and version. Keep current decisions in `workflow.approvedConstraints` as strings and note the superseded choice and reason in the production note. Preserve unrelated decisions and historical evidence. For example, a later request to keep the original dance retires a demo-only simplification for that dance while leaving the approved photo slots intact. On resume, reconcile stale notes with the latest user instructions before reuse.
+
 ## Keep one useful production note
 
 For a substantial task, maintain `creative/production.md`, or update equivalent existing brief/storyboard/handoff files. The [worked example](../examples/production-notes.md) shows the useful information; omit irrelevant sections rather than filling placeholders.

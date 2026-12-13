@@ -5,7 +5,9 @@ description: Make or continue editable films and reusable video templates, recre
 
 # Vibe Vision Video
 
-Start from a template that fits the purpose and playback format. Reuse its inputs and settings, changing scenes only where the brief needs it. For a specific reference preserve the intended structure, motion and copy. Group unresolved creative choices for the user and handle routine engineering decisions yourself.
+Start from a template that fits the purpose and playback format. Reuse its inputs and settings, changing scenes only where the brief needs it. Group unresolved creative choices for the user and handle routine engineering decisions yourself.
+
+When matching a reference, [protect the design and required edits](references/reference-fidelity.md). Permission to change one element applies only within its approved scope. Choose the implementation per element. Get the user's decision before accepting a visible departure or dropping a required edit. Verify the match and each claimed control in rendered output.
 
 ## Choose the relevant reference
 
@@ -32,7 +34,7 @@ From the Skill directory run `python3 scripts/vvv.py doctor` before the first pr
 
 Follow relevant `next` steps within existing authorization. For `run` execute the reported command in its working directory and retry. For `fix` use the hint. For `ask_user` explain the missing permission, account step or material briefly in the user's language. Handle routine setup yourself. See [Troubleshooting](references/troubleshooting.md) for unresolved failures.
 
-Validate before rendering. Check the risky range and final film with `vvv.py check`, then watch, read and listen. Fix failures and recheck changed ranges before delivery. Report what was actually reviewed.
+Validate before rendering. Check the risky range and final film with `vvv.py check`, then watch, read and listen. Fix implementation errors and recheck changed ranges before delivery. Report actual review coverage and unresolved findings, including conflicts with approved timing.
 
 ## Boundaries
 

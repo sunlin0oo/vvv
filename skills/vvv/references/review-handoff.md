@@ -10,7 +10,7 @@ If the user requested a direct render or already authorized continuation, procee
 
 ## Check, then look
 
-1. **Measure the sample or film.** Use `python3 scripts/vvv.py check --project PROJECT` for the latest project output. For a standalone reference use `check --video FILE --beats MAP`. Fix failures and review the worst reported offsets against [beat timing](craft.md#land-the-change-on-the-beat).
+1. **Measure the sample or film.** Use `python3 scripts/vvv.py check --project PROJECT` for the latest project output. For a standalone reference use `check --video FILE --beats MAP`. Fix implementation errors and review the worst reported offsets against [beat timing](craft.md#land-the-change-on-the-beat). If a flag reflects protected reference timing, report the result and keep the approved timing.
    - `FORMAT` failed: the render is not the project's chosen format.
    - `AUDIO` failed: the music never reached the render (missing download, wrong path, zero volume).
    - `STILL` runs: a scene with nothing to watch; see [craft](craft.md#holds-that-still-move).
@@ -20,7 +20,7 @@ If the user requested a direct render or already authorized continuation, procee
 3. **Motion and sound.** Play the hook, the transitions, the densest text and the end. Listen to the start, the loudest part and the fade-out. If you cannot play or listen in this environment, say which judgments remain open.
 4. **Template match.** For a film based on a specific template, compare the rendered timeline scene by scene against the baseline and the user's requested changes. Verify that the expected copy, illustrations, and transitions appear in the rendered output and that any omissions match the user's decisions. Use frames for content and playback around cuts for transitions. Fix missing elements before handoff. When sharing the film for review, point out any decisions still open and invite feedback on the wording, emotional tone, and pacing.
 
-For films with extracted footage, check the first and last frames around each cut against the selected source range.
+For films with extracted footage, check the first and last frames around each cut against the selected source range. For reference adaptations, [compare protected details and exercise the controls](reference-fidelity.md#prove-both-results). When creating or revising a reusable template, verify advertised edits with changed inputs, including mode switches. Reuse valid evidence for unchanged controls. Record fixed and unverified elements separately.
 
 For substantial films, an independent reviewer helps. Give it the brief, the artifact, the source facts and what you already checked, and ask for a few findings with time ranges. Use the reviewer the user asks for when one is available; no particular model is required.
 
@@ -35,7 +35,7 @@ Map each piece of feedback to a scene, time range, prop, asset or source file. C
 Lead with the playable output: sample or full film, duration, dimensions, sound, and the `check` result. Then:
 
 - the editable project location, with its inputs, assets, source, lockfile and render commands;
-- where to change copy, photos, music and timing;
+- where to change copy, photos, music and timing, which controls were verified in renders and what remains fixed;
 - what was checked (frames, playback, listening), and anything open: missing facts, unlicensed placeholders, uninspected ranges.
 
 For a handoff to another editor, offer a [project package](vvv-format.md) with the appropriate media permissions. Upload to the user's cloud drive or create a share link only when they ask; see [cloud storage](cloud-storage.md).

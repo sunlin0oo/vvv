@@ -4,9 +4,9 @@ Use this guide when creating a new template, turning a recreation into a reusabl
 
 ## 0. Audit vs ask: decision boundary
 
-Separate objective quality checks from creative, structural, licensing or narrative choices:
+For a reference, apply [reference fidelity](reference-fidelity.md) first. The timing, motion, illustration and font suggestions below apply to new work and approved changes. Preserve intentional holds and off-beat cues when the user has already settled that choice. A check failure alone does not authorize a visual change.
 
-- **Decide and fix yourself:** objective timing/layout bugs and technical failures (centering symmetric transition peaks on beats, eliminating overlapping inner wipes that fight the beat, adding subtle drift to prevent static holds from failing `STILL`, auditing zero-based photo indexes against slot counts, preventing multi-line reveal jumps via `visibility: "hidden"`, stripping cutout edge halos, keeping schemas and indexes synchronized).
+- **Decide and fix yourself:** objective deviations from the agreed design and technical failures (incorrect frame offsets, accidental overlapping wipes, out-of-bounds photo indexes, unintended multi-line reveal jumps, cutout edge halos, inconsistent schemas and indexes).
 - **Pause and discuss with the user (无法自决，需人工确认):** any choice that changes aesthetic feel, story grouping, photo workload, illustration vs editable-slot boundaries, open-source redistribution eligibility, or font identity. Group related open questions into one structured checkpoint (right after writing the page inventory or design plan, or before batch asset generation/code rewrites):
   1. State **what you observed** in the frames, assets, or code.
   2. Explain **why it is ambiguous or carries a tradeoff**.
@@ -14,7 +14,7 @@ Separate objective quality checks from creative, structural, licensing or narrat
 
 | Domain | Always inspect | Fix autonomously | Escalate for human confirmation |
 |---|---|---|---|
-| Motion, holds & beats | Entrance peaks vs beat grid; hold motion in settled frames; overlapping wipes; low-coverage card pixels (`STILL`) | Center symmetric eases; strip competing inner fades; add subtle technical drift/glow to clear `STILL` | Reference holds still past limit or cuts off-beat (fidelity vs enhance); ambiguous low-fps transitions; pace or mood changes |
+| Motion, holds & beats | Entrance peaks vs beat grid, motion during holds, overlapping wipes, low-coverage cards (`STILL`) | Correct unintended drift, mistimed eases and accidental extra fades | Unresolved choice between reference timing and enhancement, ambiguous low-fps transitions, pace or mood changes |
 | Photo slots & playback style | Exact chapter photo counts & `0..N-1` bounds; slot story roles; container aspect vs subject orientation; 3-part playback style | Fix index wrapping bugs; sync the selected template’s metadata and fixtures; tune safe crop focus | Ambiguous chapter boundaries or slot counts (`N` vs `min..max`); repeating vs optional slots; container-vs-photo orientation clash; unclear frame/hold aesthetic |
 | Illustrations & cutouts | Complexity & scale behavior; contrast against real canvas background; edge halos on dual backdrops | Draw crisp flat geometric accents as inline `<svg>`; calibrate ink luminance & pulse floors; defringe chromakey cutouts | Should landmarks/people/pets be editable photo slots or fixed artwork?; generate new demo assets vs extract existing MIT assets; sticker contour vs borderless cutout |
 | Typography & glyphs | `font-sources.json` coverage & strict italic/weight errors; real test of CJK, `0–9`, `A–Z`, punctuation; reveal jumps & contrast halos | Fix `visibility: "hidden"` vertical jumps; refine `｜` line breaks & ink contrast halos; select closest supported packaged weight | Commercial/missing reference font; hollow/defective digits or missing characters -> pick among OFL swap, hybrid glyph pairing, private commercial `.ttf`, or hero SVG/PNG |
@@ -25,7 +25,7 @@ Separate objective quality checks from creative, structural, licensing or narrat
 2. **Place motion velocity peaks on the beat map.** Match every transition kind to [the beat alignment table](craft.md#land-the-change-on-the-beat): hard cuts peak at `0`; ease-out slides/wipes peak early; growth from a point peaks past midpoint; double exposures and symmetric ease-in-out reels/carousels peak at exact midpoint (`[sw - dur / 2, sw + dur / 2]`, never `[sw - dur, sw]`, which shifts peaks `-dur / 2` early). Remove redundant post-beat wipes inside already-moving reels, and write scene cues as whole-beat offsets (or re-calibrate `hits.json` in warped templates).
 3. **Keep every hold alive—matching the template's style.** `check` flags holds where the `48x27` luminance grid stays nearly flat past `maxStillSeconds`. Choose hold motion that fits the scene (proportional scale push, subtle handheld drift, strip travel, count-up, ambient light/glow) and watch for **minimal/dark text cards**: small swaying corner accents over plain black or white leave >85% of pixels idle and fail `STILL` unless the core display element subtly scales or a soft breathing backdrop glow accompanies it. Keep `pageExit` overlaps short (`~0.15–0.18 s` for sharp beat cuts) when trailing fades soften adjacent hits.
 4. **Confirm with the user when:**
-   - The reference itself holds static past `maxStillSeconds` or lands transitions off-beat—confirm whether to stay strictly faithful or add hold motion / quantize cuts onto beats.
+   - A long static hold or off-beat transition creates an unresolved conflict between preserving the reference and a requested timing target.
    - Low-framerate or blurry reference footage obscures how a transition enters/exits—present 2–3 motion treatments and recommend one.
    - Pacing changes (lengthened holds or different transition durations) alter emotional cadence or reading time.
 
@@ -78,6 +78,8 @@ Separate objective quality checks from creative, structural, licensing or narrat
 ## 5. Synchronization, licensing and release checks
 
 For changes in the selected workspace, sync slot bounds, hints, groups, visible fields, page timing, pace, arc coverage, defaults and music. Use the fixture named by `catalog.package.fixture`. Follow [template registration](projects.md#add-a-template) for schema and metadata steps.
+
+Trace every advertised control from input to the layer or sound it changes. Label fixed content clearly and avoid exposing inactive fields as editable. For selectable modes, identify a case that must differ between them and [verify it in the render](reference-fidelity.md#prove-both-results). A schema entry or a changed label alone is insufficient.
 
 1. **All templates.** Run `vvv.py check` on representative samples and final renders (audio, stills, beat sync). Inspect contact sheets, playback and cutouts on real backdrops using [review and handoff](review-handoff.md). Verify packages with `vvv.py pack` and `vvv.py verify` when packaging.
 2. **Local-only.** Validate with replacement inputs in the isolated workspace. Leave the shared kit, registry, fixtures and index untouched.
