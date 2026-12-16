@@ -1,12 +1,18 @@
 ---
 name: video-watermark-removal
-description: Remove static or moving watermarks, logos, burned-in subtitles or timestamps in video and diagnose halos, edge damage or flicker in the repair.
+description: Use when removing static or moving video watermarks, logos, burned-in subtitles or timestamps, or diagnosing white leaks, residual shadows between strokes, damaged lettering, blurred boxes, ghosting or flicker after repair (去水印、白漏、字缝残影).
 ---
 
 # Video watermark removal
 
-Preserve original footage and work on a separate output. Recover pixels from clean observations in the same shot where possible. Choose the repair per scene, accounting for the full shadow, motion, foreground occlusion and local geometry.
+Use authorized footage. Preserve the original, previous versions and review evidence. Write each attempt to a fresh path. Distinguish recovered observations from synthesized detail.
 
-1. [Track the mark and check visibility](references/tracking.md) before repairing. Preserve clean foreground layers and separate split-screen regions.
-2. [Choose a reconstruction method](references/strategies.md) for the affected pixels. Use aligned temporal donors for rigid shots, surface fitting for smooth regions, geometric fits for distinct edges and directional reconstruction for moving texture. Recheck switches between methods in motion.
-3. [Encode and audit](references/export-and-qa.md) the final output. Check all five defects across the full affected timeline, review consecutive frames and watch playback with sound. State any gaps in coverage.
+1. [Track the mark and check visibility](references/tracking.md). Include faint shadows and pre-blurred rectangles. Protect overlapping foregrounds, readable text and split boundaries.
+2. [Choose a repair](references/strategies.md) per region. Prefer aligned same-shot observations. Check geometry, lighting and motion before filling gaps. For ProPainter failures, short bursts and translucent holes, consult [optional neural inpainting](references/neural-inpainting.md).
+3. [Export and audit](references/export-and-qa.md). Scan the affected timeline, review adjacent frames and watch the encoded result with sound. Complete repairs before optional super-resolution and check the final version again.
+
+## Implementation
+
+The [CPU reference template](scripts/pipeline_template.py) requires existing NumPy and OpenCV. It accepts supplied masks and trajectories, fits surfaces, diffuses along edges and provides selected checks. Tracking, temporal donor search, model inference and upscaling are separate work.
+
+Use [calibration examples](references/calibration-examples.md) to interpret the sample settings. Report the methods actually run, unresolved regions and review coverage.

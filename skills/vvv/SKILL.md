@@ -1,6 +1,6 @@
 ---
 name: vvv
-description: Make or continue editable films and reusable video templates, recreate a reference from a file or share link with the user's media, or open a .vvv package.
+description: Use when making or continuing editable films and reusable video templates, recreating a reference from a file or share link with the user's media, opening a .vvv package, or resolving footage quality, upscaling, color or cadence issues in a video project.
 ---
 
 # Vibe Vision Video
@@ -25,6 +25,7 @@ When matching a reference, [protect the design and required edits](references/re
 | Plan motion, beats, holds, text and format layouts | [Craft](references/craft.md) |
 | Choose music or fit a song to a timeline | [Music and sound](references/music-and-sound.md) |
 | Probe media or extract clips, audio and frames | [Media processing](references/media-processing.md) |
+| Improve footage quality, upscale video (画质优化、超分), investigate BT.709 color shifts (偏色) or preserve cadence | [Media quality](references/media-processing.md#enhance-resolution-and-preserve-cadence-and-color) |
 | Generate or edit assets for a film | [Still images](references/image-generation.md) or [Moving footage](references/video-generation.md) |
 | Sample, review, revise or deliver | [Review and handoff](references/review-handoff.md) |
 

@@ -1,16 +1,16 @@
-"""
-Video Watermark Removal Pipeline Template
-Scene-adaptive watermark removal with:
-- Same-shot Z-layer foreground occlusion gating (wm_template_hp correlation)
-- Vertical split-screen seam detection & strict L/R isolation
-- Strict 94%-band + 8%-perimeter 2D polynomial reconstruction with ~mask_stroke & dark-bow guards
-- Multi-pass IRLS 2D quadratic surface fitting for smooth blurred gradients (grad_p96 < 25)
-- Oriented structure-tensor coherence diffusion preserving sharp edges & internal gaps
-- Motion-compensated temporal excess-flicker + edge/seam-break audit & lossless FFmpeg piping
+"""CPU reference for 8-bit BGR frames with precomputed masks and trajectories.
+
+Includes visibility evidence, surface fitting, directional diffusion, selected
+QA metrics and an opt-in BT.709 SDR encoder. Tracking, temporal reconstruction,
+neural inference and super-resolution require separate implementations.
 """
 
-import cv2
+from fractions import Fraction
+import math
+from pathlib import Path
 import subprocess
+
+import cv2
 import numpy as np
 
 
@@ -46,38 +46,69 @@ class WatermarkProcessor:
         else:
             self.mask_stroke = self.tight_dil.copy()
 
+        if any(mask is None or mask.shape != (self.mh, self.mw)
+               for mask in (self.mask_flat, self.mask_stroke)):
+            raise ValueError('Shadow masks must include the configured padding.')
         self.wm_hp = np.load(wm_template_hp_path).astype(np.float32) if wm_template_hp_path else None
+        if self.wm_hp is not None and self.wm_hp.shape != self.mask_tight.shape:
+            raise ValueError('High-pass template must match the unpadded mask.')
         self.wm_norm = float(np.linalg.norm(self.wm_hp)) if self.wm_hp is not None else 0.0
         self.trajectory = np.load(trajectory_path)
 
     def wm_corr_at(self, crop, ox, oy):
         """High-pass normalized correlation against extracted watermark template at (ox, oy)."""
-        if self.wm_hp is None:
-            return 1.0
+        if not self.wm_norm:
+            return None
         h, w = crop.shape[:2]
+        if ox < 0 or oy < 0 or ox + self.tw > w or oy + self.th > h:
+            return None
         y1, y2 = max(0, oy - 5), min(h, oy + self.th + 5)
         x1, x2 = max(0, ox - 5), min(w, ox + self.tw + 5)
         g = cv2.cvtColor(crop[y1:y2, x1:x2], cv2.COLOR_BGR2GRAY).astype(np.float32)
         g_hp = g - cv2.GaussianBlur(g, (9, 9), 2.0)
         ly, lx = oy - y1, ox - x1
         p = g_hp[ly:ly + self.th, lx:lx + self.tw]
-        if p.shape != self.wm_hp.shape:
-            return 0.0
-        return float(np.sum(p * self.wm_hp) / (np.linalg.norm(p) * self.wm_norm + 1e-6))
+        norm = float(np.linalg.norm(p)) * self.wm_norm
+        return float(np.sum(p * self.wm_hp) / norm) if norm > 1e-6 else None
 
-    def is_wm_occluded(self, crop, ox, oy, neighbor_crops=None, shot_cut_mad=22.0, min_corr=0.22):
-        """Detect foreground Z-layer occlusion via same-shot temporal median correlation."""
-        if self.wm_hp is None:
-            return False
-        cs = [self.wm_corr_at(crop, ox, oy)]
+    def watermark_visibility(self, crop, ox, oy, neighbor_crops=None, shot_cut_mad=22.0, min_corr=0.22,
+                             *, confirmed_occlusion=False):
+        """Use verified layer order for occlusion. Weak correlation alone is inconclusive."""
+        if confirmed_occlusion:
+            return 'occluded'
+        current = self.wm_corr_at(crop, ox, oy)
+        if current is None or current < min_corr:
+            return 'uncertain'
+        cs = [current]
         if neighbor_crops:
             cur_f32 = crop.astype(np.float32)
             for n_crop, n_ox, n_oy in neighbor_crops:
                 if n_ox < 0 or n_oy < 0:
                     continue
                 if float(np.mean(np.abs(n_crop.astype(np.float32) - cur_f32))) <= shot_cut_mad:
-                    cs.append(self.wm_corr_at(n_crop, n_ox, n_oy))
-        return float(np.median(cs)) < min_corr
+                    score = self.wm_corr_at(n_crop, n_ox, n_oy)
+                    if score is not None:
+                        cs.append(score)
+        return 'visible' if float(np.median(cs)) >= min_corr else 'uncertain'
+
+    @staticmethod
+    def extract_white_glyph_strokes(crop, x1, y1, x2, y2, dilate_px=5, *, kernel_px=7,
+                                    contrast=9.5, max_chroma=52, min_gray=110):
+        """Return candidate strokes in a verified ROI. Calibrate on the working resolution."""
+        if not (0 <= x1 < x2 <= crop.shape[1] and 0 <= y1 < y2 <= crop.shape[0]):
+            raise ValueError('Expected a nonempty region inside the frame.')
+        if kernel_px < 3 or kernel_px % 2 == 0 or dilate_px < 0:
+            raise ValueError('Use an odd opening kernel >= 3 and a nonnegative dilation size.')
+        sub = crop[y1:y2, x1:x2]
+        gray = cv2.cvtColor(sub, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kernel_px, kernel_px))
+        top_hat = cv2.morphologyEx(gray, cv2.MORPH_TOPHAT, kernel)
+        stroke = (top_hat > contrast) & (np.ptp(sub, axis=2) < max_chroma) & (gray > min_gray)
+        if dilate_px:
+            stroke = cv2.dilate(stroke.astype(np.uint8), np.ones((dilate_px, dilate_px), np.uint8)) > 0
+        mask = np.zeros(crop.shape[:2], dtype=bool)
+        mask[y1:y2, x1:x2] = stroke
+        return mask
 
     @staticmethod
     def _irls_poly_fit(roi, valid_mask, seed, err_thresh=20.0, iters=2, min_inlier_frac=0.90, max_rstd=6.0, grain_scale=0.8):
@@ -114,8 +145,8 @@ class WatermarkProcessor:
 
         hp = roi - cv2.GaussianBlur(roi, (5, 5), 1.0)
         grain_std = np.std(hp[inl], axis=0)
-        np.random.seed(seed)
-        noise = np.random.normal(0, np.clip(grain_std, 0.2, 2.0) * grain_scale, (rh, rw, 3))
+        rng = np.random.default_rng(seed)
+        noise = rng.normal(0, np.clip(grain_std, 0.2, 2.0) * grain_scale, (rh, rw, 3))
         return np.clip(pred + noise, 0, 255)
 
     @staticmethod
@@ -268,7 +299,7 @@ class WatermarkProcessor:
         out[ry1:ry2, rx1:rx2] = np.clip(roi * (1.0 - alpha) + filled * alpha, 0, 255).astype(np.uint8)
         return out
 
-    def inpaint_complex_texture(self, crop, ox, oy, prev_repaired=None, seed=0):
+    def inpaint_complex_texture(self, crop, ox, oy):
         """Split-isolated oriented structure-tensor coherence diffusion with gradient-gated stroke mask protection."""
         h, w = crop.shape[:2]
         x0, y0 = ox - self.pad, oy - self.pad
@@ -294,22 +325,47 @@ class WatermarkProcessor:
         full_m[ry1:ry2, rx1:rx2] = use_mask
         return self.structure_tensor_diffusion_side(crop, full_m, rx1, ry1, rx2, ry2, seam_x=seam_x, iters=70)
 
-    def process_frame(self, crop, frame_idx, neighbor_crops=None, prev_repaired=None):
+    def process_frame(self, crop, frame_idx, neighbor_crops=None, *, visibility=None, protected=None):
+        """Apply a spatial repair only where the mark is visible and outside protected pixels."""
+        if crop.dtype != np.uint8 or crop.ndim != 3 or crop.shape[2] != 3:
+            raise ValueError('Expected an 8-bit BGR frame.')
+        if protected is not None and (protected.shape != crop.shape[:2] or protected.dtype != bool):
+            raise ValueError('Expected a frame-sized boolean protection mask.')
         ox, oy = int(self.trajectory[frame_idx][0]), int(self.trajectory[frame_idx][1])
-        if ox < 0 or oy < 0:
+        if (ox, oy) == (-1, -1) or visibility == 'occluded':
             return crop
-
         h, w = crop.shape[:2]
-        ox = max(0, min(w - self.tw, ox))
-        oy = max(0, min(h - self.th, oy))
+        if ox < 0 or oy < 0 or ox + self.tw > w or oy + self.th > h:
+            raise ValueError('Clip the footprint to the visible region before repair.')
+        if visibility is None:
+            visibility = self.watermark_visibility(crop, ox, oy, neighbor_crops)
+        if visibility != 'visible':
+            raise ValueError('Watermark visibility is uncertain. Verify the layer order before repair.')
+        out = self.inpaint_flat_background(crop, ox, oy, seed=frame_idx)
+        if out is None:
+            out = self.inpaint_complex_texture(crop, ox, oy)
+        if protected is not None:
+            out[protected] = crop[protected]
+        return out
 
-        if self.is_wm_occluded(crop, ox, oy, neighbor_crops=neighbor_crops):
-            return crop
 
-        flat_out = self.inpaint_flat_background(crop, ox, oy, seed=frame_idx)
-        if flat_out is not None:
-            return flat_out
-        return self.inpaint_complex_texture(crop, ox, oy, prev_repaired=prev_repaired, seed=frame_idx)
+def scan_repair(original, repaired, background, *, rise, foreground=None, reference=None, loss=None):
+    """Flag signed changes on aligned scalar planes. Missing-stroke coverage can be unavailable."""
+    if original.ndim != 2 or repaired.shape != original.shape:
+        raise ValueError('Use matching two-dimensional intensity planes.')
+    if background.dtype != bool or background.shape != original.shape:
+        raise ValueError('Provide a verified boolean background mask.')
+    if not math.isfinite(rise) or rise < 0:
+        raise ValueError('Set a nonnegative brightness threshold.')
+    after = repaired.astype(np.float32)
+    bright = background & ((after - original.astype(np.float32)) > rise)
+    if foreground is None and reference is None and loss is None:
+        return bright, None
+    if (foreground is None or foreground.dtype != bool or foreground.shape != original.shape
+            or np.any(background & foreground) or reference is None or reference.shape != original.shape
+            or loss is None or not math.isfinite(loss) or loss < 0):
+        raise ValueError('Provide a disjoint foreground mask, aligned clean reference and loss threshold.')
+    return bright, foreground & ((reference.astype(np.float32) - after) > loss)
 
 
 def compute_excess_temporal_flicker(cur_p, prev_p, cur_o, prev_o, ox, oy, mask_flat, pad=8):
@@ -371,17 +427,33 @@ def compute_edge_seam_break(bgr_p, ox, oy, mask_flat, pad=8):
     return max(dir_drop, seam_break)
 
 
-def open_ffmpeg_h264_pipe(width, height, fps, orig_video, output_video, start_time_sec=0.0):
-    """Open a lossless rawvideo stdin pipe to FFmpeg so intermediate mp4v macroblocking is avoided."""
-    cmd = ['ffmpeg', '-y', '-f', 'rawvideo', '-vcodec', 'rawvideo', '-s', f'{width}x{height}',
-           '-pix_fmt', 'bgr24', '-r', str(fps), '-i', '-']
+def open_ffmpeg_h264_pipe(width, height, fps, orig_video, output_video, start_time_sec=0.0, *,
+                          frame_count, timing, color):
+    """Encode confirmed CFR BT.709 SDR BGR24 frames. Caller verifies timing, color and exit status."""
+    if timing != 'cfr' or color != 'bt709-sdr':
+        raise ValueError('This raw pipe requires verified CFR and BT.709 SDR working frames.')
+    if not all(isinstance(n, int) and n > 0 for n in (width, height, frame_count)) or width % 2 or height % 2:
+        raise ValueError('Use positive even dimensions and a positive frame count.')
+    rate = Fraction(str(fps))
+    if rate <= 0 or not math.isfinite(start_time_sec) or start_time_sec < 0:
+        raise ValueError('Check frame rate and audio start time.')
+    source = Path(orig_video).resolve(strict=True)
+    dest = Path(output_video).absolute()
+    if dest.exists() or dest.is_symlink():
+        raise FileExistsError(dest)
+    if not source.is_file() or dest.suffix.lower() != '.mp4':
+        raise ValueError('Use a local source file and a fresh MP4 path.')
+    cmd = ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-nostdin', '-n',
+           '-f', 'rawvideo', '-s', f'{width}x{height}', '-pix_fmt', 'bgr24', '-framerate', str(rate), '-i', '-']
     if start_time_sec > 0.0:
         cmd.extend(['-ss', str(start_time_sec)])
     cmd.extend([
-        '-i', orig_video,
-        '-map', '0:v:0', '-map', '1:a:0',
-        '-c:v', 'libx264', '-crf', '17', '-preset', 'fast', '-pix_fmt', 'yuv420p',
-        '-c:a', 'aac', '-b:a', '192k', '-shortest',
-        output_video,
+        '-protocol_whitelist', 'file,pipe', '-i', str(source),
+        '-map', '0:v:0', '-map', '1:a:0?', '-t', str(float(frame_count / rate)),
+        '-vf', 'zscale=matrix=709:range=limited,format=yuv420p,'
+               'setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709',
+        '-c:v', 'libx264', '-crf', '17', '-preset', 'fast',
+        '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+        '-c:a', 'aac', '-b:a', '192k', str(dest),
     ])
-    return subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)

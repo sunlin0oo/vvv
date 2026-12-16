@@ -1,17 +1,28 @@
 # Tracking and visibility
 
-Work within a shot. Measure correlation against the actual watermark template and cover the shadow as well as the bright strokes. Use these values as scene-specific calibration guidance and verify on the source.
+## Locate the complete footprint
 
-## Moving marks
+Work within each shot. Inspect the full trajectory including cuts, fades, subtitle changes and brief edit bounces. Track size and position independently. A sharp glyph can replace a pre-blurred box for a single frame. Recheck the mask on both sides of that change.
 
-When tracking moving watermarks across long video timelines ($> 500$ frames):
-1. **Never lock onto bright title text**: Use high-pass Blue-channel or luminance templates gated by template energy ratio (`TM_CCORR / template_energy`) so `TM_CCOEFF_NORMED` cannot produce `corr=1.0` on tiny noise in uniform patches or jump onto bright title letters.
-2. **Guard against periodic character-width shifts**: Multi-character watermarks with repeated glyphs (e.g. "球球") produce strong secondary correlation peaks at `±char_width` (~23px). Anchor episodes to robust piecewise-linear trajectories between real wall bounces, and handle brief edit zoom/shake transitions (e.g. 5~10 frame CapCut bounce cuts) explicitly by frame-by-frame coordinate verification.
-3. **Dense Keyframe Verification**: Audit the full trajectory sequentially against the extracted real watermark template and inspect any interval with velocity kinks or low correlation.
+Match a high-pass template against a channel with good contrast. Gate low-energy matches using the template and patch norms. For repeated letters compare secondary peaks one character apart against motion predicted from verified keyframes. Re-anchor at real direction changes. Review unexplained jumps and stretches of weak evidence.
 
-## Foreground and overlap
+Include the shadow, glow, partial strokes and any underlying blur. Where bare light strokes cross sharp detail, try `extract_white_glyph_strokes` on the tracked rectangle. It subtracts a morphological opening from gray, checks brightness and channel spread, then optionally dilates. Inspect the candidate mask for highlights and legitimate letters before use.
 
-- For overlays and sliding photos use the same-shot five-frame median high-pass correlation (`frame_mad <= 22`). Low correlation (`c_med < 0.22`) suggests occlusion. Leave clean foreground and photo interiors untouched. Before skipping, check for visible sky strokes and subtitle overlap.
-- If `clean_sky >= 40`, `str_sky >= 20` and stroke-minus-sky luma exceeds 10, inspect the exposed sky even when overall correlation is low. For a partial white frame (`sharp_wb >= 15`, Sobel > 40 above subtitle rows), confine flood fill to connected exterior sky.
-- When lettering touches the dilated stroke mask, isolate title pixels from the background. For yellow on crimson, try `G - B > 22` and `R > 140`. Use same-class donors and feather the one-pixel border.
-- Split the region at vertical seams (`edge_frac > 0.35` and `col_diff > 20`). Process each side independently throughout donor search, fitting and diffusion.
+## Check layer order
+
+| Evidence | Action |
+|---|---|
+| The mark is visible over the scene | Repair the verified footprint. |
+| An intact foreground completely hides it | Preserve the frame. |
+| Only part remains exposed | Isolate the exposed pixels and protect the foreground, frame edges and transparent holes. |
+| Weak correlation, ambiguous overlap or an existing blur box | Inspect nearby frames and layer boundaries before deciding. |
+
+A low score over a photo can hide strokes still visible on the surrounding sky. Separate connected exterior pixels from the photo interior. Preserve antialiased borders even against black. If subtitles touch the mark, sample clean lettering and background separately. Use color separation only if it survives the overlay. Treat each side of a split independently throughout matching and filling.
+
+## CPU template inputs
+
+[WatermarkProcessor](../scripts/pipeline_template.py) expects a grayscale tight mask, an N×2 NumPy trajectory of integer top-left coordinates in the working frame and optional grayscale shadow masks padded on all sides by `pad`. Use 0 for clear pixels and 255 for marked pixels. The optional high-pass template is a signed grayscale NumPy plane matching the unpadded mask. Supply only trusted local files.
+
+- `watermark_visibility` combines current correlation with comparable same-shot neighbors supplied as (frame, x, y) tuples. Supply `confirmed_occlusion=True` only for verified full coverage. Missing or weak evidence yields `uncertain`.
+- `process_frame` raises on uncertainty. After inspection pass `visibility='visible'` or `visibility='occluded'`. Use a frame-sized boolean `protected` mask for pixels to restore unchanged. It protects output pixels only. Separate regions first if they also require independent donors.
+- Use `(-1, -1)` only for a verified absent mark. Rebuild a clipped mask and coordinates for partially visible marks. The template accepts uint8 BGR frames and does no temporal synthesis.

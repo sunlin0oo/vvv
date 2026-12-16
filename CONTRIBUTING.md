@@ -32,6 +32,12 @@ The kit check runs TypeScript, the Node tests and offline font-integrity checks.
 
 For rendering or layout changes, render and watch a representative sample of the affected composition and say which range you reviewed. Use synthetic or fictional inputs for tests and examples; keep personal media and generated projects out of the repository.
 
+## Watermark skill
+
+Maintain [video-watermark-removal](skills/video-watermark-removal/SKILL.md) here. Run `python -m unittest discover -s tests -p test_watermark.py -v` in an environment with existing OpenCV, NumPy and a full FFmpeg build to exercise the optional CPU and encoding tests. These tools are separate from the portable VVV requirements.
+
+Compare an existing installed copy with `python scripts/sync-watermark-skill.py /path/to/video-watermark-removal`. Exit 1 indicates differences. Review local edits first. Add `--apply` to back up managed files under `.work/skill-backups/`, update the entry, reference Markdown files and Python template, and verify their SHA-256 hashes. The command leaves other files alone. Review obsolete files separately when retiring a reference.
+
 ## Changes and attribution
 
 Keep fixes focused, keep machine-readable error behavior, and add a regression test for a behavioral change. Update the guides when a command or requirement changes. Keep skill links relative to the skill directory so copied installations stay complete.

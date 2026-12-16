@@ -46,4 +46,30 @@ Video/audio outputs are checked with the media tools; frame outputs are decoded 
 
 Use video/audio files in real scene and sound layers. The tool does not automatically add photo IDs to `assets.json`, change a template slot or insert a timeline clip. Map selected local ranges back to source time in your scene notes. When a still is used for image recreation, inspect it and supply it as an actual reference through the [image workflow](image-generation.md), then check the new asset in a render.
 
+## Enhance resolution and preserve cadence and color
+
+`vvv_media.py` provides inspection and extraction. Cropping, managed color conversion, restoration, interpolation and super-resolution require a separate workflow. Check available tools, permitted use and the selected build before proceeding. Media `doctor` checks extraction capabilities only.
+
+### Choose the source and format
+
+Use the best authorized master. Check display orientation, pixel aspect, framing and the target composition. Crop in source coordinates and scale once to the intended dimensions where possible. Compare a conventional resize such as Lanczos with the source for ringing and lost detail. Keep the original available.
+
+### Check color before conversion
+
+Read `probe` stream fields `pix_fmt`, `bits_per_raw_sample`, `color_range`, `color_space`, `color_primaries` and `color_transfer`. Values may be missing or unknown. Resolve uncertain inputs with source information and reference views. Preserve precision and range through editing.
+
+For confirmed BT.709 SDR, check the decode matrix and match the intended export range and tags through the final render. Raw BGR24 loses higher precision and carries no color metadata. For BT.601, wide gamut, Log or HDR, use the appropriate input transform. An HDR-to-SDR delivery also needs deliberate tone and gamut mapping. Recheck decoded colors, dark detail, gradients and highlights along with the final stream tags.
+
+### Preserve cadence
+
+Inspect frame presentation timestamps with FFprobe when timing matters. The reported average rate and time base alone cannot establish constant cadence. Compare aligned changes in representative moving regions separately from overlays. Distinguish repeated frames from deliberate holds. Preserve source timing and audio sync. Test any requested interpolation across cuts, particles, flashes, animated text and glitch transitions for double edges and tearing.
+
+### Evaluate optional super-resolution
+
+Finish authorized cleanup at source resolution first. If an external model is available, verify its source, license, local weights and resource needs before use. Avoid implicit downloads. Compare one enhancement pass against a conventional resize at the same delivery size.
+
+Real-ESRGAN's `realesr-animevideov3` targets animation. For live action or landscapes, evaluate a model suited to the material against the resize baseline. Compare faces, foliage, text, grain and fine highlights in enlarged adjacent frames. Check per-channel shifts and compare motion-aligned frame differences with the baseline for added flicker. Keep the baseline if enhancement adds false detail or offers no clear improvement.
+
+Save the selected version separately, record its provenance and inspect the final encoded picture and sound.
+
 Use [intake](intake.md) for input roles and observed coverage, [story and editing](story-editing.md) for selections and timeline decisions, and [review](review-handoff.md) before delivery.

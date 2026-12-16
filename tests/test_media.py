@@ -129,6 +129,17 @@ class ToolDiscoveryTests(unittest.TestCase):
         (folder / name).chmod(0o755)
         return folder / name
 
+    def test_probe_requests_color_depth_and_timing_without_guessing_missing_fields(self):
+        stream = {'codec_type': 'video', 'color_transfer': 'arib-std-b67', 'pix_fmt': 'yuv420p10le'}
+        with patch.object(self.media, 'run_tool', return_value=json.dumps({'streams': [stream]})) as run:
+            result = self.media.probe_media('ffprobe', 'video.mp4')
+        command = run.call_args.args[0]
+        fields = command[command.index('-show_entries') + 1].split(':stream=')[1].split(':')[0].split(',')
+        for field in ('pix_fmt', 'color_range', 'color_space', 'color_transfer',
+                      'color_primaries', 'bits_per_raw_sample', 'time_base'):
+            self.assertIn(field, fields)
+        self.assertEqual(result['streams'], [stream])
+
     def test_compositor_packages_are_found_on_every_platform(self):
         for system, machine, package, name in [('Darwin', 'arm64', 'compositor-darwin-arm64', 'ffmpeg'),
                                                ('Darwin', 'x86_64', 'compositor-darwin-x64', 'ffmpeg'),

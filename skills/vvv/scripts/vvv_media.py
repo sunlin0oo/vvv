@@ -212,7 +212,11 @@ def capability_result(operation, encoders, muxers, audio=True):
 
 def probe_media(ffprobe, source):
     value = run_tool([ffprobe, '-v', 'error', '-protocol_whitelist', 'file,pipe', '-show_entries',
-                      'format=duration,format_name,size,start_time:stream=index,codec_name,codec_type,width,height,sample_aspect_ratio,display_aspect_ratio,r_frame_rate,avg_frame_rate,sample_rate,channels,channel_layout,duration,start_time,nb_frames:stream_disposition=attached_pic:stream_side_data=rotation,displaymatrix:stream_tags=rotate',
+                      'format=duration,format_name,size,start_time:stream=index,codec_name,codec_type,width,height,'
+                      'pix_fmt,bits_per_raw_sample,color_range,color_space,color_primaries,color_transfer,time_base,'
+                      'sample_aspect_ratio,display_aspect_ratio,r_frame_rate,avg_frame_rate,sample_rate,channels,'
+                      'channel_layout,duration,start_time,nb_frames:stream_disposition=attached_pic:'
+                      'stream_side_data=rotation,displaymatrix:stream_tags=rotate',
                       '-of', 'json', str(source)], timeout=60, code='invalid_media')
     try:
         result = json.loads(value)
