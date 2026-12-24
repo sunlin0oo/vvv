@@ -17,6 +17,13 @@ VVV ships nine editable wedding templates and one reusable effect in Git (`kits/
 | Birthday · 十岁成长·原片定制生日宴 (`birthday`) | Birthday Banquet (生日宴会) | `Local-only (not in Git)` · `.work/templates/birthday-banquet/birthday/` | Uses 17 matched film shots with the banquet captions and audio (`250.1 s` @ `30 fps`), a customizable top banner, `0:45` name reveal, `1:09–1:11` hero portrait, `2:12–3:45` blossom and starry growth album/letter, optional `0:44` / `3:44` voice patches, and `4:06` closing poster | 16:9 | Record only in Git; code, media, `.vvv` package and renders stay local (see [Local-only templates](#local-only-templates)) |
 | Birthday Taiyi · 太乙开场生日宴 (`birthday-taiyi`) | Birthday Banquet (生日宴会) | `Local-only (not in Git)` · `.work/templates/birthday-banquet/birthday-taiyi/` | Host opening, aligned film inserts with banquet captions and audio, red-and-gold blessing cards, starry growth album, and circular closing portrait | 16:9 · 1920 × 1080 · 30 fps · 6,757 frames | Editable `header_title`, `child_name`, opening and dialogue copy, blessings, `growth_captions`, and `finale_ribbon`. Photo slots `showcase` (3), `growth` (6–19), and optional `finale`. Local voice patches follow changed lines. |
 | Birthday Comedy · 喜剧生日宴 (`birthday-comedy`) | Birthday Banquet (生日宴会) | `Local-only (not in Git)` · `.work/templates/birthday-banquet/birthday-comedy/` | Comedy banquet opening, eight red-and-gold card sections, honoree reveal, starry blessing and album, and gold-particle finale | 16:9 · 1920 × 1080 · 30 fps · 6,295 frames | Editable opening captions, red-card lines, honoree name and title, `blessing_verse`, and finale name and wish. Photo slots `hero` (1) and `gallery` (5–20, default 10). Optional private font and local voice patches for changed spoken lines. |
+| Wedding Call · 婚礼来电 (`doubao-wedding-opener`) | Wedding (婚礼) | `Local-only (not in Git)` · `.work/templates/wedding/doubao-wedding-opener/` | Incoming call, three host segments, adjustable warm-gold bokeh, and a five-second lake title | 16:9 · 1920 × 1080 · 30 fps · 51.5 s default | Editable caller portrait, name and status, host clips and subtitles, spoken couple names, lake media and title, transition and music. |
+| Comedy Screen · 喜剧大银幕 (`comedy-screen`) | Wedding (婚礼) | `Local-only (not in Git)` · `.work/templates/wedding/comedy-screen/` | Red-and-gold welcome, guest reminders, comic introductions and a wedding album | 16:9 · 1920 × 1080 · 30 fps · 5,687 frames | Editable couple, date, cards, captions, 18 video paths, a separate soundtrack and 32 photo slots across six groups. |
+| Baby Hundred Days · 宝宝百日宴 (`baby-hundred-days`) | Birthday Banquet (生日宴会) | `Local-only (not in Git)` · `.work/templates/birthday-banquet/baby-hundred-days/` | Two-part 100-day banquet film (`v3.0.0`): 14-chapter beat-matched main film (`0–5127` frames) with flanking entrance titles and 6–8 line bio, plus optional Polaroid growth carousel extension, 6 bundled CC-BY 4.0 acoustic BGM tracks, 180-frame finale, and standalone carousel-only 1080p export | 16:9 · 1920 × 1080 · 30 fps · 5,242 f (base) / variable with carousel | Record only in Git; code, packages and renders stay local (see [Local-only templates](#local-only-templates)) |
+| Blue Stage Dance · 蓝底舞步 (`blue-stage-dance`) | Dance Motion (动作舞蹈) | `Local-only (not in Git)` · `.work/templates/dance-motion/blue-stage-dance/` | A faceless mannequin performs a short sequence of hops, side steps, kicks, and turns for motion-guided video generation | 16:9 · 960 × 540 · 30 fps · 13.57 s | Editable joint tracks, mannequin styling, and background. Silent MP4 output. |
+| Soccer Toast · 金榜开球 (`soccer-toast`) | Graduation (升学宴 / 毕业纪念) | `Local-only (not in Git)` · `.work/templates/graduation/soccer-toast/` | Football opener, comedy inserts, admission reveal, family letter and album | 16:9 · 1920 × 1080 · 30 fps · 7,034 frames | 32 clip slots, 17 image slots, editable name, event and school, fixed captions and three voice cues. |
+| Graduation Comedy · 喜剧升学宴 (`graduation-comedy`) | Graduation Banquet (升学宴) | `Local-only (not in Git)` · `.work/templates/graduation-banquet/graduation-comedy/` | Comedy opener with dialogue, red and white title cards, graduation photos and a red-and-gold finale | 16:9 · 1920 × 1080 · 30 fps · 2,430 frames | General edition with 17 video slots and editable cards. Reference HD edition (`hd-v2`) starts directly at the host opener, with editable name, 8 photos and 2 closing lines. |
+| Birthday Zootopia · 动物城生日祝贺 (`birthday-zootopia`) | Birthday Banquet (生日宴会) | `Local-only (not in Git)` · `.work/templates/birthday-banquet/birthday-zootopia/` | Authorized Zootopia-themed birthday film cleaned and upscaled to 1080p, with perspective gold-embossed card calligraphy, separated soundtrack + local name/pronoun voice patch, native 1080p 35mm scrolling film strip (6–12 photos, default 8), and editable pop-up cake plaque | 16:9 · 1920 × 1080 · 30 fps · 3,878 frames | Record only in Git; code, base video, demo media and renders stay local (see [Local-only templates](#local-only-templates)) |
 
 All examples use fictional couples and photographs. Replace the fixture inputs with your own licensed media and review the contact sheet before rendering.
 
@@ -108,7 +115,7 @@ A playful handwritten wedding opener on pure black (~2 min 35 s, 214 beats): pro
 
 ## Local-only templates
 
-Local-only templates live under `.work/templates/<category-slug>/<template-id>/` (ignored by Git via `.work/`) and keep their media, sources, custom voice scripts, `.vvv` packages and renders out of Git while tracking lightweight metadata here.
+Local-only templates live under `.work/templates/<category-slug>/<template-id>/` (ignored by Git via `.work/`) and keep their media, sources, custom voice scripts, `.vvv` packages and renders out of Git while tracking lightweight metadata here. Self-contained local template archives are built into `assets/templates/<template-id>.vvv` (or `assets/templates/<template-id>.zip` for non-Remotion templates) via `scripts/archive-local-template.py` and stay out of Git.
 
 ### Birthday (`birthday`)
 
@@ -118,6 +125,33 @@ Local-only templates live under `.work/templates/<category-slug>/<template-id>/`
 - **Format & Duration**: `16:9` (`1920 × 1080`), `30 fps`, `250.1 s` (`7503` frames); composition `VVV-Birthday`
 - **Photo Slots**: `heroPortrait` (`single`, 1), `growth` (`array`, default 16, min 6, max 20), `finale` (`single`, 1)
 - **Customizable Props & Audio**: `copy.base_video` (optional local base film), `copy.child_name`, `copy.header_event`, `copy.age_text`, blossom/starry/letter text fields, `copy.nezha_hello_suffix`, `copy.poster_title_suffix`, plus optional matching-timbre voiceover synthesis via `scripts/customize_birthday_voice.py` (`copy.voice_intro`, `copy.voice_greeting`).
+
+### Comedy Screen (`comedy-screen`)
+
+- **Category**: Wedding (`婚礼` / `wedding`)
+- **Git Status**: `Local-only (not in Git)`
+- **Local Directory**: `.work/templates/wedding/comedy-screen/` (`project/`, `delivery/v3/`, shared 720p watermarked preview `.work/template-videos-720p/comedy-screen-720p-wm.mp4`)
+- **Format & Duration**: `16:9` (`1920 × 1080`), `30 fps`, `189.57 s` (`5,687` frames); composition `VVV-ComedyScreen`
+- **Photo Slots**: `groom` (8), `bride` (9), `turn` (3), `spread` (4), `strip` (6), `closing` (2) — `32` total slots
+- **Customizable Props & Modes**: `couple.groom`, `couple.bride`, `couple.groomEn`, `couple.brideEn`, `couple.date`, `couple.tagline`, `props.motionMode` (`"original"` retains all 22 V3 original-motion clips with watermark removal and dynamically replaces the 3 couple-name windows `S02` / `S19` / `S21`; `"editable"` unlocks separated copy plates), plus `copy.clip_01`–`clip_18` inserts, intro/album copy keys, and `music.*`.
+
+### Baby Hundred Days (`baby-hundred-days`)
+
+- **Category**: Birthday Banquet (`生日宴会` / `birthday-banquet`)
+- **Git Status**: `Local-only (not in Git)` (`v3.0.0`)
+- **Local Directory**: `.work/templates/birthday-banquet/baby-hundred-days/` (`demo/`, `baby-hundred-days-v3.0.0-template.vvv`, `视频槽生成Prompt.md`, `review/`)
+- **Format & Duration**: `16:9` (`1920 × 1080`), `30 fps`; `5,242` frames (`15` chapters) without carousel extension, `6,268` frames (`208.933 s`, `17` chapters) in the default 25s demo showcase (`carousel.maxSeconds = 25`), or variable `5,128` + `210` transition + unlimited Polaroid carousel + `180` finale frames when `carousel.maxSeconds = 0` (user projects default); composition `VVV-BabyHundredDays`
+- **Built-in Showcase & Slots**: Fixed built-in `earth.mp4` (`340` frames, non-replaceable) + `7` replaceable AI baby clip slots (`entrance`, `chair`, `dance`, `book`, `piano`, `delivery`, `dinner`) bundled with clean AI showcase clips, AI `chair-cutout.png`, synchronized Part 1 `v9` `soundtrack.m4a`, and `12` fictional photorealistic `1280×720` AI baby portraits (`illustration-01..12.jpg`) covering all pink cloud title-card badges, finale portrait, Part 1 album, and Part 2 Polaroid showcase (demo names remain fictional `星芽` / `林星芽`), plus photo-anchored two-stage prompt guide (`PROMPTS.md` / `视频槽生成Prompt.md` covering Motion Transfer, Start+End Frame I2V, Audio Lip-Sync, and 10s I2V routes). Photo slots: `album` (`6–12`), `badge` (`single`, optional), `badgeRight` (`single`, optional), `finale` (`single`, optional), transparent cutout via `props.cutout` (`cutout.py --png`), and chronological Polaroid collection via `props.carousel`.
+- **Customizable Props & Export Modes**: `copy.baby_name`, `copy.banquet_date`, `copy.entrance_title_layout` (`"flanking"` / `"centered"` / `"off"`), `copy.entrance_left_text`, `copy.entrance_right_text`, `copy.entrance_date_in_template`, `copy.bio_lines` (`4–8` lines with adaptive typography), `carousel.*` (`enabled`, `speedPxPerFrame` default `3.0`, `maxSeconds` default `0` / demo `25`, `deduplicate`, `transitionCardTitle`, `transitionCaptions`, `voice`, six bundled CC-BY 4.0 `km-*.mp3` tracks), `export_film.py --carousel-only` / `npm run render:carousel` (standalone 1080p carousel-only export), `setup_project.py`, `export_slot_refs.py` (per-slot WAV & motion reference exporter), and `import_slot.py --fit auto` (with `>2.0 s` anti-freeze `SLOT_TOO_SHORT` guard).
+
+### Birthday Zootopia (`birthday-zootopia`)
+
+- **Category**: Birthday Banquet (`生日宴会` / `birthday-banquet`)
+- **Git Status**: `Local-only (not in Git)`
+- **Local Directory**: `.work/templates/birthday-banquet/birthday-zootopia/` (`project/`, `scripts/`, `intake/`, `review/`, `delivery/`)
+- **Format & Duration**: `16:9` (`1920 × 1080`), `30 fps`, `129.27 s` (`3,878` frames); composition `VVV-BirthdayZootopia`
+- **Photo Slots**: `strip` (`array`, default `8`, min `6`, max `12`) — slots `1–5` recommended baby portraits, slots `6–8` recommended family portraits; populated locally with fictional AI demo placeholders
+- **Customizable Props & Audio**: `copy.child_name`, `copy.pronoun` (`她` / `他`), `copy.card_suffix`, `copy.card_right_top`, `copy.card_right_bottom`, `copy.birthday_line_1`, `copy.birthday_line_2`, `copy.strip_captions` (`4` lines separated by `｜`), `copy.plaque_title`, `copy.plaque_signature`, `copy.voice_name`, `copy.voice_patch`, and `copy.base_video`. Run `project/scripts/customize_zootopia_voice.py` to regenerate the local voice patch when changing name or spoken lines.
 
 ## Effects
 

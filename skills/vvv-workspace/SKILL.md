@@ -15,6 +15,7 @@ For a website or MCP import, establish whether the user wants to continue a film
 | Continue a film | Existing workspace, using its `vvv.json` and production notes |
 | New film, first project import or staging a Git template | `.work/projects/<project-id>/` |
 | Local-only template | `.work/templates/<category-slug>/<template-id>/` with its own ID |
+| Local template archive | `assets/templates/<template-id>.vvv` (Remotion) or `.zip` (non-Remotion), indexed by `registry.json` and `manifest.json` |
 | Batch previews | `.work/template-videos-720p/` |
 
 - For intake, imports, resuming, scripts or cleanup use [Workspace operations](references/workspace.md).

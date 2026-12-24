@@ -7,7 +7,7 @@ VVV pairs a portable Agent Skill with an editable Remotion kit for reusable film
 - Follow the surrounding code's naming, structure, formatting and comment density. Keep the project and CLI contract consistent across hosts. Put host-specific discovery in integration guidance.
 - Keep `skills/vvv` independently copyable. Its relative links must resolve inside it. For production work start with [VVV](skills/vvv/SKILL.md).
 - Preserve every Git-published template and effect in `kits/remotion/`. Before creating a template confirm its category and Git destination (`In Git` or `Local-only`) with the user. Ask for missing decisions together.
-- For downloads, imports, template registration, local scripts and previews use [VVV workspace](skills/vvv-workspace/SKILL.md). Keep local-only templates out of the shared kit. Record only non-sensitive metadata in `docs/templates.md`.
+- For downloads, imports, template registration, local scripts and previews use [VVV workspace](skills/vvv-workspace/SKILL.md). Keep local-only templates out of the shared kit. Finalized local-only template archives live under `assets/templates/` (out of Git) via `scripts/archive-local-template.py`. Record only non-sensitive metadata in `docs/templates.md`.
 - Keep `docs/format/vvv-1.0.md` and `skills/vvv/schema/vvv-1.0.schema.json` aligned with packaging changes in `vvv_package.py` and `package-info.cjs`. Built `.vvv` files are release artifacts and stay out of Git.
 
 ## Safety and verification
